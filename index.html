@@ -53,11 +53,14 @@ th,td{text-align:right;padding:6px;border-bottom:2px dashed var(--line);vertical
 #reveal{position:fixed;inset:0;background:linear-gradient(rgba(60,150,220,.55),rgba(30,80,20,.55)),url("./bg.jpeg") center/cover no-repeat,#4aa3df;color:#fff;z-index:50;overflow:auto;display:flex;flex-direction:column;align-items:center;padding:36px 16px}
 #reveal h1{font-size:clamp(1.4rem,6vw,2.3rem)}
 #reveal .sub{font-weight:700;text-shadow:0 2px 4px rgba(0,0,0,.6);margin-bottom:22px;text-align:center}
-.win{width:min(480px,100%);display:flex;gap:14px;align-items:center;background:var(--card);color:var(--ink);border:4px solid var(--wood);border-radius:16px;padding:12px 16px;margin-bottom:12px;box-shadow:0 5px 0 var(--wood2)}
-.win b{font-size:1.4rem}
+.win{width:min(520px,100%);display:flex;gap:14px;align-items:flex-start;background:var(--card);color:var(--ink);border:4px solid var(--wood);border-radius:16px;padding:12px 16px;margin-bottom:12px;box-shadow:0 5px 0 var(--wood2)}
+.win-body{flex:1;min-width:0}
+.win b{display:block;font-size:1.35rem;line-height:1.25}
+.win-ans{margin-top:6px;padding:7px 10px;border-radius:10px;background:#fffdf4;border:2px dashed var(--line);font-weight:700;font-size:.98rem;color:var(--ink);white-space:pre-line;word-break:break-word}
 .win .n{font-weight:800;font-size:1.4rem;color:#fff;background:radial-gradient(var(--gold),var(--gold2));border:3px solid var(--gold2);border-radius:50%;width:2.4rem;height:2.4rem;display:grid;place-items:center;flex:none;text-shadow:0 2px 0 var(--gold2)}
+.rev-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:14px}
 .shuf{font-size:2rem;font-weight:800;margin-top:20vh;text-align:center;text-shadow:0 3px 6px rgba(0,0,0,.6)}
-.dim{opacity:.35;margin-top:16px}.dim:hover{opacity:1}
+.dim{opacity:.85;margin-top:16px}.dim:hover{opacity:1}
 @media (prefers-reduced-motion:no-preference){.win{animation:pop .35s ease backwards}.win:nth-child(2){animation-delay:.1s}.win:nth-child(3){animation-delay:.2s}.win:nth-child(n+4){animation-delay:.3s}}
 @keyframes pop{from{transform:scale(.9) translateY(10px);opacity:0}}
 </style>
@@ -77,8 +80,8 @@ const CONFIG = {
   API_KEY: "AIzaSyCfoT4YbsGsU0sauTAk4-UDMZy2ce_BSG8",
 
   // حساب الإدارة في Firebase Authentication.
-  // كلمة سر الدخول التي تكتبها في الموقع هي: 2030
-  // وكلمة سر الحساب في Firebase يجب أن تكون: 2030 + PIN_SUFFIX  (مثال: 2030_hayday)
+  // كلمة سر الدخول التي تكتبها في الموقع هي: Ma2030
+  // وكلمة سر الحساب في Firebase يجب أن تكون: Ma2030 + PIN_SUFFIX  (Ma2030_hayday)
   ADMIN_EMAIL: "grozanorge@gmail.com",
   PIN_SUFFIX: "_hayday",
 
@@ -107,6 +110,25 @@ async function db(method, path, body, qs = ""){
 }
 function randInt(n){ const lim = Math.floor(2**32 / n) * n, b = new Uint32Array(1); do{ crypto.getRandomValues(b); }while(b[0] >= lim); return b[0] % n; }
 function shuffle(a){ a = a.slice(); for(let i = a.length - 1; i > 0; i--){ const j = randInt(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; } // Fisher-Yates
+
+function formatWinnerAnswers(w, questions){
+  const ans = Array.isArray(w.answers) ? w.answers : Array.isArray(w.a) ? w.a : [];
+  if(!ans.length) return "لا توجد إجابة مسجلة";
+  const qs = Array.isArray(questions) ? questions : [];
+  return ans.map((val, idx) => {
+    const clean = (val || "").toString().trim() || "-";
+    const qText = (qs[idx] && qs[idx].q) ? qs[idx].q.trim() : "";
+    return qText ? `${qText}: ${clean}` : clean;
+  }).join("\n");
+}
+
+function buildWinnersCopyText(contestTitle, draw, questions){
+  const lines = draw.list.map((w, i) => {
+    const ansText = formatWinnerAnswers(w, questions);
+    return `${i + 1}. ${w.name}\n   الإجابة: ${ansText.replace(/\n/g, " | ")}`;
+  });
+  return `🏆 فائزو ${contestTitle}\n` + lines.join("\n");
+}
 
 /* ================= صفحة المشاركين ================= */
 function avatar(){
@@ -255,19 +277,32 @@ async function viewContest(cid, c){
   const n = h("input", {type: "number", min: 1, max: Math.max(entries.length, 1), inputmode: "numeric"}); n.value = Math.min(c.winners || 1, Math.max(entries.length, 1));
   const resBox = h("div", {});
   const showRes = () => {
-    resBox.replaceChildren(); if(!draw) return;
-    const names = draw.list.map(w => w.name);
-    resBox.append(h("h2", {style: "margin-top:16px"}, "الفائزون (" + fmt(draw.at) + ")"), ...names.map((x, i) => h("p", {}, `${i + 1}. ${x}`)),
+    resBox.replaceChildren(); if(!draw || !Array.isArray(draw.list)) return;
+    const winnerCards = draw.list.map((w, i) =>
+      h("div", {class: "item", style: "margin-bottom:8px"},
+        h("div", {}, h("b", {}, `${i + 1}. ${w.name}`)),
+        h("div", {class: "muted", style: "white-space:pre-line"}, "الإجابة: " + formatWinnerAnswers(w, c.questions))
+      )
+    );
+    resBox.append(
+      h("h2", {style: "margin-top:16px"}, "الفائزون (" + fmt(draw.at) + ")"),
+      ...winnerCards,
       h("div", {class: "row"},
-        h("button", {onclick: () => copy(`🏆 فائزو ${c.title}\n` + names.map((x, i) => `${i + 1}. ${x}`).join("\n"), "تم نسخ أسماء الفائزين ✔")}, "نسخ الأسماء"),
-        h("button", {class: "alt", onclick: () => reveal(c, draw, false)}, "عرض البطاقة")));
+        h("button", {onclick: () => copy(buildWinnersCopyText(c.title, draw, c.questions), "تم نسخ أسماء الفائزين وأجوبتهم ✔")}, "نسخ الأسماء والأجوبة"),
+        h("button", {class: "alt", onclick: () => reveal(c, draw, false)}, "عرض البطاقة")
+      )
+    );
   };
   const doDraw = async () => {
     const k = parseInt(n.value, 10);
     if(!entries.length) return toast("لا يوجد مشاركون بعد.", "bad");
     if(!(k >= 1) || k > entries.length) return toast(`أدخل عدداً بين 1 و ${entries.length}`, "bad");
     if(draw && !confirm("يوجد سحب سابق محفوظ. سحب جديد سيستبدله. متابعة؟")) return;
-    draw = {list: shuffle(entries).slice(0, k).map(w => ({name: w.name})), total: entries.length, at: Date.now()};
+    draw = {
+      list: shuffle(entries).slice(0, k).map(w => ({name: w.name, answers: Array.isArray(w.a) ? w.a : []})),
+      total: entries.length,
+      at: Date.now()
+    };
     await db("PUT", "draws/" + cid, draw); showRes(); reveal(c, draw, true);
   };
   const rows = entries.map((e, i) => h("tr", {}, h("td", {}, i + 1), h("td", {}, e.name), h("td", {}, (e.a || []).map(x => x || "-").join(" • ")), h("td", {}, fmt(e.ts))));
@@ -286,8 +321,27 @@ async function viewContest(cid, c){
 
 function reveal(c, dr, animate){
   const R = $("reveal"), B = $("revBody"); R.classList.remove("hide"); B.replaceChildren();
-  const paint = () => { B.replaceChildren(h("h1", {}, "🏆 فائزو " + c.title), h("div", {class: "sub"}, `سحب عشوائي من ${dr.total} مشارك — ${fmt(dr.at)}`),
-    ...dr.list.map((w, i) => h("div", {class: "win"}, h("span", {class: "n"}, i + 1), h("b", {}, w.name)))); };
+  const paint = () => {
+    const items = dr.list.map((w, i) =>
+      h("div", {class: "win"},
+        h("span", {class: "n"}, i + 1),
+        h("div", {class: "win-body"},
+          h("b", {}, w.name),
+          h("div", {class: "win-ans"}, "الإجابة: " + formatWinnerAnswers(w, c.questions))
+        )
+      )
+    );
+    const copyBtn = h("button", {
+      class: "alt",
+      onclick: () => copy(buildWinnersCopyText(c.title, dr, c.questions), "تم نسخ أسماء الفائزين وأجوبتهم ✔")
+    }, "📋 نسخ الأسماء والأجوبة");
+    B.replaceChildren(
+      h("h1", {}, "🏆 فائزو " + c.title),
+      h("div", {class: "sub"}, `سحب عشوائي من ${dr.total} مشارك — ${fmt(dr.at)}`),
+      ...items,
+      h("div", {class: "rev-actions"}, copyBtn)
+    );
+  };
   if(animate){ B.append(h("div", {class: "shuf"}, "جارٍ السحب…")); setTimeout(paint, 1600); } else paint();
 }
 $("closeRev").onclick = () => $("reveal").classList.add("hide");
