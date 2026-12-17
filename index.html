@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مسابقة القناة</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* ثيم Hay Day: سماء وعشب وخشب وقمح */
+:root{--ink:#4a2c12;--muted:#7a5a3a;--card:#fff4d6;--line:#c9a46a;--wood:#a8692a;--wood2:#7d4a1c;--green:#6cc02b;--green2:#3f8f17;--gold:#f7b52c;--gold2:#c98a0f;--red:#d9432f;--red2:#9f2a1a;--err:#b3261e}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Baloo Bhaijaan 2","Tajawal",system-ui,sans-serif;color:var(--ink);line-height:1.7;min-height:100vh;
+ /* الخلفية: غيّر الرابط هنا إن أردت صورة أخرى */
+ background:linear-gradient(rgba(135,206,250,.25),rgba(255,255,255,0)) ,url("https://i.imgur.com/Y6gNiEX.jpeg") center/cover fixed no-repeat,#8fd3f4}
+.wrap{max-width:560px;margin:0 auto;padding:24px 16px 48px}
+.card{background:var(--card);border:4px solid var(--wood);border-radius:18px;padding:20px;margin-bottom:16px;box-shadow:0 6px 0 var(--wood2),0 12px 18px rgba(0,0,0,.25)}
+h1{font-size:1.8rem;font-weight:800;margin:-34px auto 12px;line-height:1.3;text-align:center;color:#fff4d6;background:linear-gradient(var(--wood),#8a5420);border:3px solid var(--wood2);border-radius:12px;padding:8px 14px;text-shadow:0 2px 0 var(--wood2);box-shadow:0 4px 0 var(--wood2);width:fit-content;max-width:100%}
+h2{font-size:1.2rem;font-weight:800;margin:0 0 12px;color:var(--wood2)}
+p{margin:0 0 10px}.muted{color:var(--muted)}
+.prizes{margin:0;padding:0 20px 0 0}.prizes li::marker{content:"🌾 "}
+label{display:block;font-weight:700;margin:14px 0 6px}
+input,select{width:100%;font:inherit;padding:11px 12px;border:3px solid var(--line);border-radius:12px;background:#fffdf4;color:var(--ink)}
+input:focus,select:focus,button:focus-visible{outline:3px solid #fff;outline-offset:1px;border-color:var(--green2)}
+.opt{display:flex;gap:10px;align-items:center;padding:10px 12px;border:3px solid var(--line);border-radius:12px;margin-bottom:8px;cursor:pointer;font-weight:700;background:#fffdf4}
+.opt input{width:auto;margin:0;accent-color:var(--green2)}
+.opt:has(input:checked){border-color:var(--green2);background:#e4f6c8}
+button{font:inherit;font-weight:800;font-size:1.05rem;border:3px solid var(--green2);border-radius:14px;padding:10px 18px;background:linear-gradient(#8be03d,var(--green));color:#fff;cursor:pointer;text-shadow:0 2px 0 var(--green2);box-shadow:0 5px 0 var(--green2)}
+button:hover{filter:brightness(1.07)}button:active{transform:translateY(3px);box-shadow:0 2px 0 var(--green2)}
+button:disabled{opacity:.6;cursor:wait;filter:grayscale(.4)}
+button.alt{background:linear-gradient(#ffd25e,var(--gold));border-color:var(--gold2);box-shadow:0 5px 0 var(--gold2);text-shadow:0 2px 0 var(--gold2)}
+button.alt:active{box-shadow:0 2px 0 var(--gold2)}
+button.danger{background:linear-gradient(#ee7a64,var(--red));border-color:var(--red2);box-shadow:0 5px 0 var(--red2);text-shadow:0 2px 0 var(--red2)}
+button.danger:active{box-shadow:0 2px 0 var(--red2)}
+.full{width:100%;margin-top:18px}
+.msg{padding:12px;border-radius:12px;font-weight:700;margin-top:14px;border:3px solid}
+.ok{background:#e4f6c8;color:#2b6a0c;border-color:var(--green)}.warn{background:#fff0bd;color:#7a5600;border-color:var(--gold)}.bad{background:#fde1db;color:var(--err);border-color:var(--red)}
+.hide{display:none!important}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.row>*{flex:1}
+.stat{font-size:2.4rem;font-weight:800;color:var(--green2);line-height:1.2}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th{background:var(--wood);color:#fff4d6}
+th,td{text-align:right;padding:8px 6px;border-bottom:2px dashed var(--line)}
+.scroll{max-height:320px;overflow:auto}
+/* شاشة إعلان الفائزين: نظيفة للتصوير */
+#reveal{position:fixed;inset:0;background:linear-gradient(rgba(60,150,220,.55),rgba(30,80,20,.55)),url("https://i.imgur.com/Y6gNiEX.jpeg") center/cover no-repeat,#4aa3df;color:#fff;z-index:50;overflow:auto;display:flex;flex-direction:column;align-items:center;padding:36px 16px}
+#reveal h1{margin:0 auto 10px;font-size:clamp(1.5rem,6vw,2.4rem)}
+#reveal .sub{color:#fff;font-weight:700;text-shadow:0 2px 4px rgba(0,0,0,.6);margin-bottom:22px;text-align:center}
+.win{width:min(480px,100%);display:flex;gap:14px;align-items:center;background:var(--card);color:var(--ink);border:4px solid var(--wood);border-radius:16px;padding:12px 16px;margin-bottom:12px;box-shadow:0 5px 0 var(--wood2)}
+.win b{font-size:1.4rem}
+.win .n{font-size:1.5rem;font-weight:800;color:#fff;background:radial-gradient(var(--gold),var(--gold2));border:3px solid var(--gold2);border-radius:50%;width:2.4rem;height:2.4rem;display:grid;place-items:center;flex:none;text-shadow:0 2px 0 var(--gold2)}
+.shuf{font-size:2rem;font-weight:800;margin-top:20vh;text-align:center;text-shadow:0 3px 6px rgba(0,0,0,.6)}
+.tools{margin-top:18px;display:flex;gap:8px}.tools.dim{opacity:.35}.tools.dim:hover{opacity:1}
+@media (prefers-reduced-motion:no-preference){.win{animation:pop .35s ease backwards}.win:nth-child(2){animation-delay:.1s}.win:nth-child(3){animation-delay:.2s}.win:nth-child(n+4){animation-delay:.3s}}
+@keyframes pop{from{transform:scale(.9) translateY(10px);opacity:0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- ================= واجهة المشاركين ================= -->
+<div id="pub">
+  <div class="card" style="margin-top:34px">
+    <h1 id="title"></h1>
+    <p id="desc" class="muted"></p>
+    <h2>الجوائز والشروط</h2>
+    <ul class="prizes" id="prizes"></ul>
+  </div>
+  <div class="card" id="formCard">
+    <h2 id="question"></h2>
+    <div id="opts"></div>
+    <label for="name">اسمك أو لقبك</label>
+    <input id="name" maxlength="40" autocomplete="off" placeholder="مثال: أبو أحمد">
+    <button class="full" id="send">سجّل مشاركتي</button>
+    <div id="pubMsg" class="msg hide"></div>
+  </div>
+</div>
+
+<!-- ================= واجهة الإدارة (?admin=1) ================= -->
+<div id="adm" class="hide">
+  <div class="card" id="login">
+    <h2>دخول المنظّم</h2>
+    <label for="em">البريد</label><input id="em" type="email" dir="ltr" autocomplete="username">
+    <label for="pw">كلمة المرور</label><input id="pw" type="password" dir="ltr" autocomplete="current-password">
+    <button class="full" id="loginBtn">دخول</button>
+    <div id="loginMsg" class="msg bad hide"></div>
+  </div>
+
+  <div id="panel" class="hide">
+    <div class="card">
+      <h2 id="admTitle"></h2>
+      <div class="stat" id="count">0</div><div class="muted">إجمالي المشاركين</div>
+      <div class="row" style="margin-top:14px">
+        <div><label for="n" style="margin-top:0">كم عدد الفائزين؟</label><input id="n" type="number" min="1" value="1" inputmode="numeric"></div>
+        <button id="drawBtn">سحب الفائزين</button>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button class="alt" id="refresh">تحديث القائمة</button>
+        <button class="danger" id="wipe">مسح المشاركات</button>
+      </div>
+      <div id="admMsg" class="msg hide"></div>
+    </div>
+    <div class="card hide" id="resCard">
+      <h2>آخر نتيجة سحب</h2>
+      <div id="resList"></div>
+      <div class="row" style="margin-top:10px">
+        <button id="showReveal">عرض بطاقة الفائزين</button>
+        <button class="alt" id="copy">نسخ النتيجة</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>المشاركون</h2>
+      <div class="scroll"><table><thead><tr><th>#</th><th>الاسم</th><th>الخيار</th><th>الوقت</th></tr></thead><tbody id="rows"></tbody></table></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- شاشة إعلان النتائج -->
+<div id="reveal" class="hide">
+  <div id="revBody" style="width:100%;display:flex;flex-direction:column;align-items:center"></div>
+  <div class="tools dim"><button class="alt" id="closeRev">إغلاق</button></div>
+</div>
+
+<script>
+/* ==========================================================
+   ⚙️ الإعدادات — هذا القسم هو الوحيد الذي تحتاج تعديله
+   ========================================================== */
+const CONFIG = {
+  // معرّف المسابقة: غيّره في كل مسابقة جديدة (حروف إنجليزية وأرقام وشرطة فقط).
+  // كل معرّف له بيانات مستقلة تماماً، فلا يتأثر من شارك في مسابقة سابقة.
+  CONTEST_ID: "contest-001",
+
+  // نصوص المسابقة
+  TITLE: "مسابقة قناتنا الكبرى",
+  DESCRIPTION: "شارك قبل نهاية المسابقة، والفائزون يُختارون عشوائياً وبشفافية.",
+  PRIZES: ["الجائزة الأولى: ...", "الشرط: متابعة القناة", "مشاركة واحدة لكل جهاز"],
+
+  // السؤال والخيارات (عدّلها أو أضف/احذف منها). اجعل OPTIONS = [] لإخفاء الخيارات.
+  QUESTION: "ما توقعك؟",
+  OPTIONS: ["الخيار الأول", "الخيار الثاني", "الخيار الثالث"],
+
+  // إعدادات Firebase (من لوحة Firebase: Project settings)
+  DB_URL: "https://YOUR-PROJECT-default-rtdb.firebaseio.com", // بدون / في النهاية
+  API_KEY: "YOUR_WEB_API_KEY",
+
+  // رابط الإدارة: yoursite.github.io/repo/?admin=1  (الدخول بحساب Firebase Authentication)
+};
+/* ========================================================== */
+
+const $ = id => document.getElementById(id);
+const C = CONFIG;
+const base = `${C.DB_URL}/contests/${encodeURIComponent(C.CONTEST_ID)}/entries`;
+const FLAG = "joined_" + C.CONTEST_ID;
+let token = null, entries = [], lastWinners = null;
+
+function show(el, text, cls){ el.textContent = text; el.className = "msg " + cls; }
+function devId(){ // معرّف الجهاز: يُنشأ مرة واحدة ويُستخدم في كل المسابقات (المنع يتم لكل مسابقة على حدة)
+  let d = localStorage.getItem("device_id");
+  if(!d){ d = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now())+Math.random().toString(36).slice(2)); localStorage.setItem("device_id", d); }
+  return d;
+}
+
+/* ---------- واجهة المشاركين ---------- */
+document.title = C.TITLE;
+$("title").textContent = C.TITLE; $("desc").textContent = C.DESCRIPTION;
+C.PRIZES.forEach(p => { const li = document.createElement("li"); li.textContent = p; $("prizes").appendChild(li); });
+$("question").textContent = C.OPTIONS.length ? C.QUESTION : "سجّل مشاركتك";
+C.OPTIONS.forEach(o => {
+  const l = document.createElement("label"); l.className = "opt";
+  const r = document.createElement("input"); r.type = "radio"; r.name = "choice"; r.value = o;
+  l.append(r, document.createTextNode(o)); $("opts").appendChild(l);
+});
+
+function lockForm(){ $("send").disabled = true; }
+if(localStorage.getItem(FLAG)){ lockForm(); show($("pubMsg"), "سبق أن شاركت في هذه المسابقة. حظاً موفقاً!", "warn"); }
+
+$("send").onclick = async () => {
+  const name = $("name").value.trim();
+  const ch = document.querySelector('input[name=choice]:checked');
+  if(name.length < 2) return show($("pubMsg"), "اكتب اسماً من حرفين على الأقل.", "bad");
+  if(C.OPTIONS.length && !ch) return show($("pubMsg"), "اختر أحد الخيارات أولاً.", "bad");
+  $("send").disabled = true;
+  try{
+    const res = await fetch(`${base}/${devId()}.json`, {method:"PUT", body: JSON.stringify({name, choice: ch ? ch.value : "-", ts: {".sv":"timestamp"}})});
+    if(res.ok){ localStorage.setItem(FLAG,"1"); show($("pubMsg"), "تم تسجيل مشاركتك بنجاح. بالتوفيق!", "ok"); }
+    else if(res.status === 401 || res.status === 403){ localStorage.setItem(FLAG,"1"); show($("pubMsg"), "سبق أن شاركت في هذه المسابقة من هذا الجهاز.", "warn"); }
+    else throw 0;
+  }catch(e){ $("send").disabled = false; show($("pubMsg"), "تعذّر الإرسال. تحقق من الاتصال وأعد المحاولة.", "bad"); }
+};
+
+/* ---------- واجهة الإدارة ---------- */
+if(new URLSearchParams(location.search).get("admin") === "1"){
+  $("pub").classList.add("hide"); $("adm").classList.remove("hide"); $("admTitle").textContent = C.TITLE + " — " + C.CONTEST_ID;
+}
+
+$("loginBtn").onclick = async () => {
+  try{
+    const r = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${C.API_KEY}`,
+      {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({email:$("em").value.trim(), password:$("pw").value, returnSecureToken:true})});
+    const d = await r.json();
+    if(!r.ok) throw 0;
+    token = d.idToken; $("pw").value = "";
+    $("login").classList.add("hide"); $("panel").classList.remove("hide"); load();
+  }catch(e){ show($("loginMsg"), "بيانات الدخول غير صحيحة.", "bad"); }
+};
+
+async function load(){
+  const r = await fetch(`${base}.json?auth=${token}`);
+  if(r.status === 401){ show($("admMsg"), "انتهت الجلسة، أعد تحميل الصفحة وسجّل الدخول.", "bad"); return; }
+  const d = await r.json() || {};
+  entries = Object.values(d).sort((a,b) => a.ts - b.ts);
+  $("count").textContent = entries.length;
+  $("n").max = Math.max(entries.length,1);
+  const tb = $("rows"); tb.replaceChildren();
+  entries.forEach((e,i) => {
+    const tr = tb.insertRow();
+    [i+1, e.name, e.choice, new Date(e.ts).toLocaleString("ar-EG")].forEach(v => tr.insertCell().textContent = v);
+  });
+}
+$("refresh").onclick = load;
+
+function randInt(n){ // رقم عشوائي آمن تشفيرياً بلا انحياز
+  const lim = Math.floor(2**32 / n) * n, b = new Uint32Array(1);
+  do{ crypto.getRandomValues(b); }while(b[0] >= lim);
+  return b[0] % n;
+}
+function shuffle(a){ a = a.slice(); for(let i=a.length-1;i>0;i--){ const j = randInt(i+1); [a[i],a[j]] = [a[j],a[i]]; } return a; } // Fisher-Yates
+
+$("drawBtn").onclick = async () => {
+  await load();
+  const n = parseInt($("n").value,10);
+  if(!entries.length) return show($("admMsg"), "لا يوجد مشاركون بعد.", "bad");
+  if(!(n >= 1) || n > entries.length) return show($("admMsg"), `أدخل عدداً بين 1 و ${entries.length}.`, "bad");
+  $("admMsg").className = "msg hide";
+  lastWinners = {list: shuffle(entries).slice(0,n), total: entries.length, at: new Date()};
+  const l = $("resList"); l.replaceChildren();
+  lastWinners.list.forEach((w,i) => { const p = document.createElement("p"); p.textContent = `${i+1}. ${w.name}`; l.appendChild(p); });
+  $("resCard").classList.remove("hide");
+  reveal(true);
+};
+
+function reveal(animate){
+  const R = $("reveal"), B = $("revBody"); R.classList.remove("hide"); B.replaceChildren();
+  const paint = () => {
+    B.replaceChildren();
+    const h = document.createElement("h1"); h.textContent = `🏆 فائزو ${C.TITLE}`;
+    const s = document.createElement("div"); s.className = "sub";
+    s.textContent = `سحب عشوائي من ${lastWinners.total} مشارك — ${lastWinners.at.toLocaleString("ar-EG")}`;
+    B.append(h, s);
+    lastWinners.list.forEach((w,i) => {
+      const d = document.createElement("div"); d.className = "win";
+      const n = document.createElement("span"); n.className = "n"; n.textContent = i+1;
+      const t = document.createElement("div"), b = document.createElement("b"); b.textContent = w.name;
+      t.appendChild(b);
+      d.append(n,t); B.appendChild(d);
+    });
+  };
+  if(animate){ const s = document.createElement("div"); s.className = "shuf"; s.textContent = "جارٍ السحب…"; B.appendChild(s); setTimeout(paint, 1600); } else paint();
+}
+$("showReveal").onclick = () => reveal(false);
+$("closeRev").onclick = () => $("reveal").classList.add("hide");
+$("copy").onclick = async () => {
+  const t = `🏆 فائزو ${C.TITLE}\n` + lastWinners.list.map((w,i)=>`${i+1}. ${w.name}`).join("\n");
+  try{ await navigator.clipboard.writeText(t); show($("admMsg"),"تم النسخ.","ok"); }catch(e){ show($("admMsg"),"تعذّر النسخ.","bad"); }
+};
+
+$("wipe").onclick = async () => {
+  if(!confirm(`سيتم حذف كل مشاركات (${C.CONTEST_ID}) نهائياً. متابعة؟`)) return;
+  const r = await fetch(`${base}.json?auth=${token}`, {method:"DELETE"});
+  if(r.ok){ lastWinners = null; $("resCard").classList.add("hide"); show($("admMsg"),"تم مسح المشاركات.","ok"); load(); }
+  else show($("admMsg"),"فشل المسح. تحقق من قواعد قاعدة البيانات.","bad");
+};
+</script>
+</body>
+</html>
